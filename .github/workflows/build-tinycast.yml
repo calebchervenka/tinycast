@@ -19,6 +19,10 @@ jobs:
             sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
           fi
           xcodebuild -version
+      
+      - name: Try Swift tools 6.3 fallback
+        run: |
+          find . -name "Package.swift" -exec sed -i '' 's/swift-tools-version:[[:space:]]*6\.4/swift-tools-version: 6.3/g' {} +
 
       - name: Build Debug
         run: |
