@@ -303,7 +303,8 @@ final class ExtensionSession {
                 sendWaitingImages()
             }
         } onCancel: { [weak self] in
-            Task { @MainActor in self?.cancelImage(id) }
+            guard let self else { return }
+            Task { @MainActor in self.cancelImage(id) }
         }
     }
 
