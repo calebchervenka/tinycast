@@ -7,29 +7,20 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Check and select Xcode
-        run: |
-          ls -d /Applications/Xcode*.app
-          if [ -d "/Applications/Xcode_27.0.app" ]; then
-            sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
-          fi
-          xcodebuild -version
+      - name: Select Xcode 27
+        run: ./Scripts/select-xcode.sh xcodebuild -version
       
-      - name: Try Swift tools 6.3 fallback
-        run: |
-          find . -name "Package.swift" -exec sed -i '' 's/swift-tools-version:[[:space:]]*6\.4/swift-tools-version: 6.3/g' {} +
-
       - name: Build Debug
         run: |
           xcodebuild -project Tinycast.xcodeproj \
             -scheme Tinycast \
             -configuration Debug \
-            -destination "platform=macOS,arch=$(uname -m)" \
+            -destination "platform=macOS,arch=arm64" \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             build
@@ -41,7 +32,7 @@ jobs:
             Tinycast-Debug.zip
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Tinycast-Debug
           path: Tinycast-Debug.zip
