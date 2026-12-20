@@ -1,0 +1,38 @@
+name: Build Tinycast
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Xcode version
+        run: xcodebuild --version
+
+      - name: Build Debug
+        run: |
+          xcodebuild -project Tinycast.xcodeproj \
+            -scheme Tinycast \
+            -configuration Debug \
+            -destination "platform=macOS,arch=$(uname -m)" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package app
+        run: |
+          ditto -c -k --keepParent \
+            "build/DerivedData/Build/Products/Debug/Tinycast.app" \
+            Tinycast-Debug.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tinycast-Debug
+          path: Tinycast-Debug.zip
