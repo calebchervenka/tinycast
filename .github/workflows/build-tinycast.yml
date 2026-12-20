@@ -12,8 +12,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check Xcode version
-        run: xcodebuild -version
+      - name: Check and select Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          if [ -d "/Applications/Xcode_27.0.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
+          fi
+          xcodebuild -version
 
       - name: Build Debug
         run: |
